@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ $title ?? 'LISTOWISP Admin' }}</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-900">
+<div class="min-h-screen flex">
+
+    {{-- Mobile backdrop for sidebar --}}
+    <div data-sidebar-backdrop
+         class="fixed inset-0 bg-black/40 z-30 hidden md:hidden"></div>
+
+    {{-- Sidebar --}}
+    <aside data-sidebar
+           class="fixed inset-y-0 left-0 z-40 w-64 transform -translate-x-full md:translate-x-0 md:static md:inset-auto transition-transform duration-200 bg-slate-950 text-slate-100 flex flex-col">
+        <div class="h-16 flex items-center px-4 border-b border-slate-800">
+            <div class="h-9 w-9 rounded-lg bg-orange-500 flex items-center justify-center font-bold text-white mr-2">
+                LW
+            </div>
+            <div>
+                <div class="text-sm font-semibold tracking-wide">LISTOWISP</div>
+                <div class="text-xs text-slate-400">Admin Portal</div>
+            </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 space-y-1 text-sm">
+            {{-- Admin dashboard entry --}}
+            <a href="{{ route('admin.dashboard') }}"
+               class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800 {{ request()->routeIs('admin.dashboard') ? 'bg-slate-900' : '' }}">
+                <span class="w-2 h-2 rounded-full bg-orange-500"></span>
+                <span>Dashboard</span>
+            </a>
+
+<div class="mt-4 text-xs uppercase tracking-wide text-slate-500 px-3">
+    Core
+</div>
+
+@can('customers.access')
+    <a href="{{ route('admin.customers.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800 {{ request()->routeIs('admin.customers.*') ? 'bg-slate-900' : '' }}">
+        <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+        <span>Customers</span>
+    </a>
+@endcan
+
+{{-- Network / Infra group --}}
+<div class="mt-4 text-xs uppercase tracking-wide text-slate-500 px-3">
+    Network / Infra
+</div>
+
+@can('locations.view')
+    <a href="{{ route('admin.locations.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800 {{ request()->routeIs('admin.locations.*') ? 'bg-slate-900' : '' }}">
+        <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+        <span>Locations</span>
+    </a>
+@endcan
+
+@can('network.view')
+    <a href="{{ route('admin.network.index') }}" class="flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-800 {{ request()->routeIs('admin.network.*') ? 'bg-slate-900' : '' }}">
+        <span class="w-2 h-2 rounded-full bg-slate-600"></span>
+        <span>Network</span>
+    </a>
+@endcan
+
+        </nav>
+
+        <div class="border-t border-slate-800 px-4 py-3 text-xs text-slate-500">
+            <div class="flex items-center justify-between">
+                <div>
+                    <div class="font-medium text-slate-200 text-xs">
+                        {{ auth()->user()->email ?? 'unknown' }}
+                    </div>
+                    <div class="text-[10px] text-slate-500">
+                        {{ strtoupper(app()->environment()) }} • {{ config('app.name') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    {{-- Main content --}}
+    <div class="flex-1 flex flex-col">
+        {{-- Top bar --}}
+        <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-4 md:px-6">
+            <div class="flex items-center gap-3">
+                {{-- Hamburger only on mobile --}}
+                <button type="button"
+                        class="md:hidden inline-flex items-center justify-center h-8 w-8 rounded-md border border-slate-300 text-slate-700"
+                        data-toggle-sidebar>
+                    <span class="sr-only">Toggle navigation</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none"
+                         viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                              d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+
+                <div>
+                    <div class="text-xs uppercase tracking-wide text-slate-400">LISTOWISP</div>
+                    <div class="text-sm font-semibold">
+                        {{ $pageTitle ?? 'Dashboard' }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <span class="hidden sm:inline text-xs text-slate-400">
+                    {{ now()->format('Y-m-d H:i') }}
+                </span>
+
+                {{-- User avatar + dropdown --}}
+                @auth
+                    <details class="relative">
+                        <summary class="list-none flex items-center gap-2 cursor-pointer">
+                            @php
+                                $u = auth()->user();
+                                $initials = $u?->name
+                                    ? strtoupper(mb_substr($u->name, 0, 2))
+                                    : strtoupper(mb_substr($u->email ?? 'U', 0, 2));
+                            @endphp
+                            <div class="h-8 w-8 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs">
+                                {{ $initials }}
+                            </div>
+                            <span class="hidden sm:inline text-xs text-slate-600">
+                                {{ auth()->user()->email ?? 'unknown' }}
+                            </span>
+                        </summary>
+                        <div class="absolute right-0 mt-2 w-44 bg-white border border-slate-200 rounded-lg shadow-lg py-1 text-xs z-50">
+                            <a href="{{ route('portal.dashboard') }}"
+                               class="block px-3 py-2 hover:bg-slate-50">
+                                Profile
+                            </a>
+                            <div class="border-t border-slate-100 my-1"></div>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit"
+                                        class="w-full text-left px-3 py-2 hover:bg-slate-50 text-red-600">
+                                    Logout
+                                </button>
+                            </form>
+                        </div>
+                    </details>
+                @endauth
+            </div>
+        </header>
+
+        {{-- Page content --}}
+        <main class="flex-1 p-4 md:p-6">
+            @yield('content')
+        </main>
+    </div>
+</div>
+</body>
+</html>
+

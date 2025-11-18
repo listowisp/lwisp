@@ -1,0 +1,38 @@
+import './bootstrap';
+
+document.addEventListener('DOMContentLoaded', () => {
+    const sidebar = document.querySelector('[data-sidebar]');
+    const backdrop = document.querySelector('[data-sidebar-backdrop]');
+    const toggles = document.querySelectorAll('[data-toggle-sidebar]');
+
+    if (!sidebar) return;
+
+    const openSidebar = () => {
+        sidebar.classList.remove('-translate-x-full');
+        if (backdrop) {
+            backdrop.classList.remove('hidden');
+        }
+    };
+
+    const closeSidebar = () => {
+        sidebar.classList.add('-translate-x-full');
+        if (backdrop) {
+            backdrop.classList.add('hidden');
+        }
+    };
+
+    toggles.forEach(btn => {
+        btn.addEventListener('click', () => {
+            if (sidebar.classList.contains('-translate-x-full')) {
+                openSidebar();
+            } else {
+                closeSidebar();
+            }
+        });
+    });
+
+    if (backdrop) {
+        backdrop.addEventListener('click', closeSidebar);
+    }
+});
+
